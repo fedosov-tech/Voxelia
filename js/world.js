@@ -298,29 +298,40 @@ const Hub = {
     if (!this.petMesh || this.petMesh.userData.petId !== petId) {
       if (this.petMesh) scene.remove(this.petMesh);
       const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), new THREE.MeshLambertMaterial({ color: petDef.color }));
+      const mat = new THREE.MeshLambertMaterial({ color: petDef.color });
+      const dark = new THREE.MeshLambertMaterial({ color: 0x2d3436 });
+      /* кубический питомец в стиле Roblox */
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.7), mat);
+      body.position.y = 0.3;
       body.castShadow = true;
       g.add(body);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshLambertMaterial({ color: petDef.color }));
-      head.position.set(0, 0.22, 0.26);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.38), mat);
+      head.position.set(0, 0.55, 0.4);
+      head.castShadow = true;
       g.add(head);
-      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), new THREE.MeshLambertMaterial({ color: 0x2d3436 }));
-      nose.position.set(0, 0.2, 0.45);
-      g.add(nose);
+      const snout = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.1), dark);
+      snout.position.set(0, 0.48, 0.61);
+      g.add(snout);
       [-1, 1].forEach(s => {
-        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.18, 4), new THREE.MeshLambertMaterial({ color: petDef.color }));
-        ear.position.set(s * 0.12, 0.42, 0.2);
+        const ear = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.18, 0.08), mat);
+        ear.position.set(s * 0.14, 0.8, 0.34);
         g.add(ear);
-      });
-      [-1, 1].forEach(s => {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 6), new THREE.MeshLambertMaterial({ color: 0x111 }));
-        eye.position.set(s * 0.08, 0.26, 0.42);
+        const eye = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.02), dark);
+        eye.position.set(s * 0.1, 0.6, 0.6);
         g.add(eye);
+        [-1, 1].forEach(z => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.12), mat);
+          leg.position.set(s * 0.16, 0.11, z * 0.22);
+          leg.castShadow = true;
+          g.add(leg);
+        });
       });
-      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 6), new THREE.MeshLambertMaterial({ color: petDef.color }));
-      tail.position.set(0, 0.1, -0.35);
-      tail.rotation.x = -0.8;
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.3), mat);
+      tail.position.set(0, 0.4, -0.45);
+      tail.rotation.x = 0.5;
       g.add(tail);
+      g.userData.tail = tail;
+      g.userData.head = head;
       g.userData.petId = petId;
       this.petMesh = g;
       scene.add(g);
@@ -333,6 +344,9 @@ const Hub = {
     p.z += (tz - p.z) * Math.min(1, dt * (petDef.speed || 5));
     const gy = Physics.groundAt(p.x, p.z, colliders, playerPos.y + 3);
     p.y = (gy !== null ? gy : playerPos.y) + 0.35 + Math.abs(Math.sin(t * 6)) * 0.12;
+    if (this.petMesh.userData.tail) {
+      this.petMesh.userData.tail.rotation.x = 0.5 + Math.sin(t * 8) * 0.4;
+    }
     this.petMesh.lookAt(playerPos.x, p.y, playerPos.z);
   },
 

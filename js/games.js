@@ -40,6 +40,9 @@ const TowerGame = {
     ctx.scene.fog = new THREE.Fog(0x1a1a2e, 30, 120);
 
     this.addBlock(ctx, 0, -1, 0, 16, 2, 16, 0x2d3436);
+    /* входные ступени с земли: без них первый прыжок выше максимума */
+    this.addBlock(ctx, 0, 0.5, 4, 3, 1, 2, 0x636e72);
+    this.addBlock(ctx, 0, 1.3, 2, 3, 0.6, 2, 0x636e72);
 
     /* Каждая секция поднимается с y до y+6 шагами не выше 1.8 м и завершается общим падом (0, y+6, 0) */
     const sectionBuilders = [
@@ -1316,7 +1319,7 @@ const AdoptGame = {
         if (item.category === 'pet' && Save.data.owned[item.id]) { UI.toast('Этот питомец уже есть!'); return; }
         if (Save.spendCoins(item.price)) {
           Save.data.owned[item.id] = true;
-          if (item.category === 'pet') { Save.addPet(item.id); Audio2.hatch(); UI.toast(`🐾 ${item.name} теперь твой!`, 'gold'); }
+          if (item.category === 'pet') { Save.addPet(item.id); Save.data.equipped.pet = item.id; Audio2.hatch(); UI.toast(`🐾 ${item.name} теперь твой и бегает за тобой!`, 'gold'); }
           else { Audio2.buy(); UI.toast(`🥚 Куплено: ${item.name}`); }
           Save.commit();
         } else { Audio2.hurt(); UI.toast('🪙 Не хватает монет!'); }
@@ -1363,6 +1366,7 @@ const AdoptGame = {
       () => {
         Save.data.pets = Save.data.pets.filter(p => p.id !== theyWant.id);
         Save.addPet(theyGive);
+        Save.data.equipped.pet = theyGive;
         Save.data.owned[theyGive] = true;
         Save.commit();
         Audio2.hatch();

@@ -178,6 +178,7 @@ const Game = {
     this.playerMaxHP = 100;
     this.playerHP = 100;
     this.speedMul = 1;
+    this.airJumps = 0;
 
     const gameDef = GAMES_LIST.find(g => g.id === gameId);
     const ctx = {
@@ -522,8 +523,17 @@ const Game = {
     player.vel.x += (targetVX - player.vel.x) * Math.min(1, dt * smooth);
     player.vel.z += (targetVZ - player.vel.z) * Math.min(1, dt * smooth);
 
-    if (this.controls.isJumping() && player.grounded) {
-      player.vel.y = Physics.JUMP_V;
+    /* способности аксессуаров спины: крылья — двойной прыжок, джетпак — супер-прыжок */
+    const backId = Save.data.avatar.back;
+    const jumpEdge = this.controls.jumpEdge;
+    this.controls.jumpEdge = false;
+    if (jumpEdge && player.grounded) {
+      player.vel.y = Physics.JUMP_V * (backId === 'back_jetpack' ? 1.45 : 1);
+      this.airJumps = (backId === 'back_wings' || backId === 'back_dragon') ? 1 : 0;
+      Audio2.jump();
+    } else if (jumpEdge && !player.grounded && this.airJumps > 0) {
+      this.airJumps--;
+      player.vel.y = Physics.JUMP_V * 0.92;
       Audio2.jump();
     }
 

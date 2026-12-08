@@ -33,6 +33,7 @@ class Controls {
       if (e.repeat) return;
       this.keys[e.code] = true;
       if (e.code === 'Tab') e.preventDefault();
+      if (e.code === 'Space') this.jumpEdge = true;
       if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && this.shiftLockEnabled) {
         this.toggleLock = !this.toggleLock;
         if (typeof UI !== 'undefined' && UI.toast) UI.toast(this.toggleLock ? '🔒 Shift Lock: ВКЛ' : '🔓 Shift Lock: ВЫКЛ');

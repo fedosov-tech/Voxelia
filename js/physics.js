@@ -3,7 +3,7 @@
 
 const Physics = {
   GRAVITY: -28,
-  JUMP_V: 11.5,
+  JUMP_V: 12.5,
   WALK: 5.4,
   RUN: 9.2,
   EPS: 0.001,
