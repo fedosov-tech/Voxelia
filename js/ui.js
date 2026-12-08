@@ -429,6 +429,26 @@ const UI = {
         </div>
       </div>`;
 
+    const cheatRow = document.createElement('div');
+    cheatRow.className = 'profile-cheats';
+    cheatRow.style.cssText = 'margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+    const cheatLabel = document.createElement('span');
+    cheatLabel.style.cssText = 'color:var(--muted);font-size:13px';
+    cheatLabel.textContent = '💰 Добавить монету:';
+    cheatRow.appendChild(cheatLabel);
+    [[1000, '+1 000 \ud83e\ude99'], [10000, '+10 000 \ud83e\ude99'], [100000, '+100 000 \ud83e\ude99']].forEach(([amount, label]) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn';
+      btn.textContent = label;
+      btn.addEventListener('click', () => {
+        Save.addCoins(amount);
+        UI.toast('\ud83e\ude99 +' + amount.toLocaleString('ru-RU'));
+        UI.renderProfile();
+      });
+      cheatRow.appendChild(btn);
+    });
+    card.appendChild(cheatRow);
+
     const ach = document.getElementById('achievements-grid');
     ach.innerHTML = '';
     ACHIEVEMENTS.forEach(a => {
