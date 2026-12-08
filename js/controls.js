@@ -33,6 +33,10 @@ class Controls {
       if (e.repeat) return;
       this.keys[e.code] = true;
       if (e.code === 'Tab') e.preventDefault();
+      if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && this.shiftLockEnabled) {
+        this.toggleLock = !this.toggleLock;
+        if (typeof UI !== 'undefined' && UI.toast) UI.toast(this.toggleLock ? '🔒 Shift Lock: ВКЛ' : '🔓 Shift Lock: ВЫКЛ');
+      }
       if (this.onKeyDown) this.onKeyDown(e);
     });
     document.addEventListener('keyup', (e) => { this.keys[e.code] = false; if (this.onKeyUp) this.onKeyUp(e); });
@@ -90,7 +94,7 @@ class Controls {
     this.distance += (this.targetDistance - this.distance) * Math.min(1, dt * 12);
 
     /* Shift Lock: удержание Shift или постоянный режим */
-    const wantLock = this.shiftLockEnabled && (this.keys['ShiftLeft'] || this.keys['ShiftRight'] || this.toggleLock);
+    const wantLock = this.shiftLockEnabled && this.toggleLock;
     if (wantLock !== this.shiftLockActive) {
       this.shiftLockActive = wantLock;
       if (this.onShiftLock) this.onShiftLock(wantLock);
@@ -136,12 +140,12 @@ class Controls {
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
     const wx = x * cos - z * sin;
     const wz = -x * sin - z * cos;
-    this.moveVec = { x: -wx, z: -wz };
+    this.moveVec = { x: wx, z: wz };
     return this.moveVec;
   }
 
   isRunning() {
-    return !!(this.keys['ShiftLeft'] || this.keys['ShiftRight']);
+    return !!(this.keys['ControlLeft'] || this.keys['ControlRight']);
   }
   isJumping() { return !!this.keys['Space']; }
   isInventoryKey() { return !!this.keys['Tab']; }

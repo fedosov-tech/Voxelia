@@ -135,7 +135,23 @@ const UI = {
         btn.title = owned ? item.name : `${item.name} — купить в магазине за ${item.price}🪙`;
         btn.addEventListener('click', () => {
           if (!owned) {
-            this.toast(`🔒 «${item.name}» не куплен — загляни в магазин!`);
+            if (Save.isGuest()) {
+              this.toast(`🔒 «${item.name}» не куплен — загляни в магазин!`);
+              return;
+            }
+            Game.showDialog('🛒 Купить предмет?', `«${item.name}» (${RARITY[item.rarity].name})\nЦена: ${item.price} 🪙`, [
+              { label: `Купить за ${item.price} 🪙`, primary: true, cb: () => {
+                if (Save.buy(item.id)) {
+                  Audio2.buy();
+                  this.toast(`🛒 Куплено: ${item.name}! Теперь можно надеть.`, 'green');
+                  this.renderAvatarEditor();
+                } else {
+                  Audio2.hurt();
+                  this.toast('🪙 Недостаточно монет! Играй в мини-игры, чтобы заработать.');
+                }
+              } },
+              { label: 'Отмена' },
+            ]);
             return;
           }
           Audio2.click();
@@ -206,10 +222,17 @@ const UI = {
       card.className = 'item-card' + (owned ? ' owned' : '');
       const color = item.color !== undefined ? '#' + item.color.toString(16).padStart(6, '0') : null;
       const icon = { weapon: '⚔', pet: '🐾', egg: '🥚', emotions: '💃' }[cat] || '🎁';
+      let info = '';
+      if (cat === 'weapon') info = `⚔ Урон: ${item.damage || 10} · Дальность: ${item.range || 2.5} м`;
+      else if (cat === 'pet') info = `🐾 Скорость питомца: ${item.speed || 4} · бегает за тобой`;
+      else if (cat === 'egg') info = '🐣 Вылупляется случайный питомец';
+      else if (cat === 'emotions') info = '💃 Эмоция для персонажа';
+      else info = '👕 Надевается в редакторе аватара';
       card.innerHTML = `
         <div class="item-icon">${color ? `<div class="item-color" style="background:${color}"></div>` : icon}</div>
         <div class="item-name">${item.name}</div>
         <div class="item-rarity rarity-${item.rarity}">${RARITY[item.rarity].name}</div>
+        <div class="item-info">${info}</div>
         ${owned ? '<button class="btn btn-secondary" disabled>Куплено ✓</button>'
                 : `<button class="btn btn-primary buy-btn"><span class="item-price">🪙 ${item.price}</span></button>`}`;
       const buyBtn = card.querySelector('.buy-btn');
@@ -587,6 +610,23 @@ class AvatarPreview {
       e.preventDefault();
       this.distance = Math.max(2.2, Math.min(8, this.distance + Math.sign(e.deltaY) * 0.4));
     }, { passive: false });
+
+    /* кнопки поворота и зума рядом с превью */
+    const actions = canvas.parentElement.querySelector('.avatar-preview-actions');
+    if (actions && !actions.dataset.zoom) {
+      actions.dataset.zoom = '1';
+      const mk = (label, fn) => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-secondary';
+        b.textContent = label;
+        b.addEventListener('click', fn);
+        actions.appendChild(b);
+      };
+      mk('↺', () => { this.angle -= 0.5; });
+      mk('↻', () => { this.angle += 0.5; });
+      mk('➖', () => { this.distance = Math.min(8, this.distance + 0.6); });
+      mk('➕', () => { this.distance = Math.max(2.2, this.distance - 0.6); });
+    }
 
     this.loop();
   }

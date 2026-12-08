@@ -365,3 +365,12 @@ input, select { font-family: inherit; }
   .nav-btn { font-size: 11px; padding: 9px 4px; text-align: center; }
   .sidebar-logo { font-size: 14px; padding: 0; text-align: center; }
 }
+
+/* строка-описание в карточке магазина */
+.item-info {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+  min-height: 24px;
+  line-height: 1.2;
+}

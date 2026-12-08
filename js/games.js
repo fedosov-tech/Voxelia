@@ -32,6 +32,7 @@ const TowerGame = {
     this.finished = false;
     this.deaths = 0;
     this.deadCooldown = 0;
+    this.checkpoint = new THREE.Vector3(0, 1.5, 0);
     this.group = new THREE.Group();
     ctx.scene.add(this.group);
 
@@ -40,32 +41,63 @@ const TowerGame = {
 
     this.addBlock(ctx, 0, -1, 0, 16, 2, 16, 0x2d3436);
 
+    /* Каждая секция поднимается с y до y+6 шагами не выше 1.8 м и завершается общим падом (0, y+6, 0) */
     const sectionBuilders = [
-      (y) => { for (let j = 0; j < 4; j++) this.addBlock(ctx, (j % 2 ? 2.5 : -2.5), y + j * 1.2, -4 + j * 2.6, 2.4, 0.4, 2.4, 0xe17055); },
-      (y) => { for (let j = 0; j < 5; j++) this.addFading(ctx, Math.sin(j * 1.2) * 3, y + j * 1.1, -4 + j * 2.2); },
-      (y) => { this.addBlock(ctx, 0, y, 0, 6, 0.4, 6, 0x00b894); this.addSpinner(ctx, 0, y + 1, 0, 8, false); },
       (y) => {
-        this.addLava(ctx, 0, y, 0, 8, 0.4, 8);
-        this.addBlock(ctx, 0, y + 0.9, -2.8, 1.8, 0.4, 1.8, 0xdfe6e9);
-        this.addBlock(ctx, 2.8, y + 1.8, 0, 1.8, 0.4, 1.8, 0xdfe6e9);
-        this.addBlock(ctx, 0, y + 2.7, 2.8, 1.8, 0.4, 1.8, 0xdfe6e9);
-      },
-      (y) => { this.addBlock(ctx, 0, y, 0, 1.6, 0.4, 10, 0x0984e3); this.addSpinner(ctx, 0, y + 0.8, 2, 5, true); },
-      (y) => { this.addMoving(ctx, -3, y, -3, 3, y, -3); this.addMoving(ctx, 3, y + 1.4, 0, 3, y + 1.4, 4); },
-      (y) => {
-        for (let j = 0; j < 3; j++) this.addBlock(ctx, 0, y + j * 1.6, -3 + j * 3, 2, 0.4, 2, 0xd63031);
-        this.addLava(ctx, 0, y, 0, 8, 0.3, 10);
+        this.addBlock(ctx, 2.4, y + 1.5, -2, 2.4, 0.4, 2.4, 0xe17055);
+        this.addBlock(ctx, -2.4, y + 3, -2, 2.4, 0.4, 2.4, 0xe17055);
+        this.addBlock(ctx, 0, y + 4.5, 0.5, 2.4, 0.4, 2.4, 0xe17055);
       },
       (y) => {
-        for (let j = 0; j < 4; j++) this.addBlock(ctx, (j % 2 ? 2 : -2), y + j * 1.3, 0, 2, 0.4, 2, 0xfdcb6e);
-        this.addSpinner(ctx, 0, y + 2.6, 0, 6, false);
+        this.addFading(ctx, 0, y + 1.5, -3);
+        this.addFading(ctx, 2, y + 3, -0.5);
+        this.addFading(ctx, -1.5, y + 4.5, 1.5);
+      },
+      (y) => {
+        this.addBlock(ctx, 0, y, 0, 7, 0.4, 7, 0x00b894);
+        this.addSpinner(ctx, 0, y + 0.9, 0, 6, false);
+        this.addBlock(ctx, 2.6, y + 2, 2.4, 2, 0.4, 2, 0x00b894);
+        this.addBlock(ctx, -2.6, y + 4, 2.4, 2, 0.4, 2, 0x00b894);
+      },
+      (y) => {
+        this.addLava(ctx, 0, y - 0.1, 0, 9, 0.3, 9);
+        this.addBlock(ctx, 0, y + 1.2, -3, 2.2, 0.4, 2.2, 0xdfe6e9);
+        this.addBlock(ctx, 2.4, y + 2.4, -0.6, 2.2, 0.4, 2.2, 0xdfe6e9);
+        this.addBlock(ctx, 0, y + 3.6, 1.8, 2.2, 0.4, 2.2, 0xdfe6e9);
+        this.addBlock(ctx, -2.4, y + 4.8, 1.8, 2.2, 0.4, 2.2, 0xdfe6e9);
+      },
+      (y) => {
+        this.addBlock(ctx, 0, y, -3.2, 2, 0.4, 6, 0x0984e3);
+        this.addSpinner(ctx, 0, y + 0.8, 0.4, 4, true);
+        this.addBlock(ctx, 0, y + 2.2, 2.8, 2.2, 0.4, 2.2, 0x0984e3);
+        this.addBlock(ctx, 2.6, y + 4, 3.4, 2.2, 0.4, 2.2, 0x0984e3);
+      },
+      (y) => {
+        this.addMoving(ctx, -3, y + 1.5, -3, 3, y + 1.5, -3);
+        this.addMoving(ctx, 0, y + 3.5, 0, 0, y + 3.5, 3);
+        this.addBlock(ctx, 0, y + 5, -3, 2.2, 0.4, 2.2, 0x00cec9);
+      },
+      (y) => {
+        this.addLava(ctx, 0, y - 0.1, 0, 8, 0.3, 11);
+        this.addBlock(ctx, 0, y + 1.5, -3.5, 2, 0.4, 2, 0xd63031);
+        this.addBlock(ctx, 0, y + 3, -0.5, 2, 0.4, 2, 0xd63031);
+        this.addBlock(ctx, 2.4, y + 4.5, 1.5, 2, 0.4, 2, 0xd63031);
+      },
+      (y) => {
+        this.addBlock(ctx, 2, y + 1.5, -3, 2, 0.4, 2, 0xfdcb6e);
+        this.addBlock(ctx, -2, y + 3, -1, 2, 0.4, 2, 0xfdcb6e);
+        this.addSpinner(ctx, 0, y + 4.4, 0, 5, false);
+        this.addBlock(ctx, 0, y + 4.8, 1.8, 2.2, 0.4, 2.2, 0xfdcb6e);
       },
     ];
 
     let y = 1;
+    this.checkpoint = new THREE.Vector3(0, 1.5, 0);
     const order = this.shuffled([0, 1, 2, 3, 4, 5, 6, 7]);
-    for (let s = 0; s < this.sections; s++) {
-      sectionBuilders[order[s]](y);
+    for (let sec = 0; sec < this.sections; sec++) {
+      sectionBuilders[order[sec]](y);
+      /* общий пад-этап на верхней отметке секции */
+      this.addBlock(ctx, 0, y + 6, 0, 4, 0.4, 4, 0xb2bec3);
       y += 6;
     }
 
@@ -153,7 +185,26 @@ const TowerGame = {
     }
     if (this.deadCooldown > 0) this.deadCooldown -= dt;
 
-    for (const s of this.spinners) s.mesh.rotation.y += s.speed * dt;
+    for (const s of this.spinners) {
+      s.mesh.rotation.y += s.speed * dt;
+      /* проверка столкновения игрока с вращающейся балкой */
+      const dx = player.pos.x - s.mesh.position.x;
+      const dz = player.pos.z - s.mesh.position.z;
+      const a = -s.mesh.rotation.y;
+      const lx = dx * Math.cos(a) - dz * Math.sin(a);
+      const lz = dx * Math.sin(a) + dz * Math.cos(a);
+      const halfLen = s.mesh.geometry.parameters.width > s.mesh.geometry.parameters.depth
+        ? s.mesh.geometry.parameters.width / 2 : s.mesh.geometry.parameters.depth / 2;
+      if (player.pos.y > s.mesh.position.y - 0.6 && player.pos.y < s.mesh.position.y + 1.4 &&
+          Math.abs(lx) < halfLen + 0.4 && Math.abs(lz) < 0.8) {
+        this.killPlayer(ctx);
+      }
+    }
+
+    /* чекпоинт: фиксируем высоту игрока */
+    if (player.pos.y > this.checkpoint.y + 4 && !player.dead) {
+      this.checkpoint.set(player.pos.x, player.pos.y + 1.5, player.pos.z);
+    }
 
     for (const f of this.fading) {
       f.timer += dt;
@@ -202,7 +253,8 @@ const TowerGame = {
     this.deadCooldown = 1;
     this.deaths++;
     Audio2.hurt();
-    ctx.spawnPlayer(0, 1.5, 0);
+    UI.toast('💀 Падение! Возврат на чекпоинт');
+    ctx.spawnPlayer(this.checkpoint.x, this.checkpoint.y, this.checkpoint.z);
   },
 
   dispose(ctx) {
@@ -225,184 +277,214 @@ function disposeGroup(ctx, group) {
  *  ИГРА 2 — STEAL AN EGG
  * ================================================================ */
 const EggGame = {
+  /* виды животных: редкость яйца, цена, скорость погони */
+  SPECIES: [
+    { id: 'chicken', name: 'Курица', rarity: 'common', value: 25, speed: 2.4, color: 0xfff3c4, layTime: 6 },
+    { id: 'cow', name: 'Корова', rarity: 'uncommon', value: 60, speed: 3.0, color: 0xe6e6e6, layTime: 11 },
+    { id: 'sheep', name: 'Овца', rarity: 'rare', value: 130, speed: 3.6, color: 0xf5f6fa, layTime: 17 },
+    { id: 'wolf', name: 'Волк', rarity: 'epic', value: 260, speed: 4.4, color: 0x7f8fa6, layTime: 24 },
+    { id: 'dragon', name: 'Дракон', rarity: 'legendary', value: 550, speed: 5.4, color: 0xe17055, layTime: 32 },
+  ],
+
   build(ctx) {
     this.group = new THREE.Group();
     ctx.scene.add(this.group);
-    ctx.scene.background = new THREE.Color(0x2d3436);
-    ctx.scene.fog = new THREE.Fog(0x2d3436, 40, 130);
+    ctx.scene.background = new THREE.Color(0x56a06b);
+    ctx.scene.fog = new THREE.Fog(0x56a06b, 45, 140);
 
-    this.eggs = [];
-    this.bases = [];
+    this.pens = [];
     this.carriedEgg = null;
-    this.nearEgg = null;
-    this.nearShop = false;
-    this.botStealTimer = 20;
+    this.bootsLvl = 0;
+    this.nearAction = null;
+    Game.speedMul = 1;
 
-    this.addBlock(ctx, 0, -1, 0, 90, 2, 90, 0x636e72);
-    this.makeBase(ctx, 0, 0, Save.data.nickname, 0x2ecc71, true);
+    this.addBlock(ctx, 0, -1, 0, 110, 2, 110, 0x4a8f5c);
 
-    const used = new Set([Save.data.nickname]);
-    const botColors = [0xe74c3c, 0xf39c12, 0x0984e3];
-    const rarities = ['common', 'uncommon', 'rare', 'epic'];
-    const positions = [[-28, 0], [0, -28], [28, 0]];
-    positions.forEach(([x, z], i) => {
-      const base = this.makeBase(ctx, x, z, Avatar3D.randomBotName(used), botColors[i], false);
-      const ownerBot = new Bot(ctx.scene, this.game.colliders, {
-        x: x + 3, y: 1, z: z + 3, name: base.owner, usedNames: used, behavior: 'none', speed: 3,
-      });
-      base.bot = ownerBot;
-      ctx.bots.push(ownerBot);
-      this.bases.push(base);
-      for (let j = 0; j < 3; j++) {
-        this.spawnEgg(ctx, x + (j - 1) * 2.2, 1.2, z + (Math.random() - 0.5) * 2, rarities[(i + j) % 4], base);
-      }
-    });
-    this.spawnEgg(ctx, -2.2, 1.2, 0, 'common', this.playerBase);
-    this.spawnEgg(ctx, 0, 1.2, 0, 'common', this.playerBase);
-    this.spawnEgg(ctx, 2.2, 1.2, 0, 'uncommon', this.playerBase);
+    /* база игрока: продажа яиц + инкубатор + магазин апгрейдов */
+    this.makeBase(ctx, 0, 34);
+    this.incubatorPos = new THREE.Vector3(3, 1, 30);
+    this.shopPos = new THREE.Vector3(-3, 1, 30);
 
-    const shop = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 4), new THREE.MeshLambertMaterial({ color: 0xfdcb6e }));
-    shop.position.set(0, 1.5, 22);
-    shop.castShadow = true;
-    this.group.add(shop);
-    this.game.colliders.push(Physics.box(0, 1.5, 22, 4, 3, 4));
-    this.shopPos = new THREE.Vector3(0, 1, 18.5);
+    /* вольеры животных по карте */
+    const spots = [
+      [-32, -18], [0, -34], [32, -18], [-34, 12], [34, 12],
+    ];
+    spots.forEach(([x, z], i) => this.makePen(ctx, x, z, this.SPECIES[i]));
 
-    UI.setObjective('Покупай яйца у магазина (E), вылупляй питомцев, кради яйца с чужих баз (E) и защищай свою!');
-    ctx.spawnPlayer(0, 1.5, -6);
+    UI.setObjective('Кради яйца из гнёзд животных (E), приноси на свою базу — продажа за монеты 🪙 или вылупление питомца! Апгрейд обуви = скорость!');
+    ctx.spawnPlayer(0, 1.5, 28);
+    this.updateHUD();
   },
 
   addBlock(ctx, x, y, z, w, h, d, color) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
     m.position.set(x, y, z);
-    m.receiveShadow = true;
+    m.castShadow = true;
     this.group.add(m);
     this.game.colliders.push(Physics.box(x, y, z, w, h, d));
     return m;
   },
 
-  makeBase(ctx, x, z, owner, color, isPlayer) {
-    [[0, 8, 16, 1.2], [0, -8, 16, 1.2], [8, 0, 1.2, 16], [-8, 0, 1.2, 16]].forEach(([ox, oz, w, d]) => {
-      this.addBlock(ctx, x + ox, 0.6, z + oz, w, 1.2, d, color);
+  makeBase(ctx, x, z) {
+    [[0, -6, 14, 1], [0, 6, 14, 1], [-7, 0, 1, 13], [7, 0, 1, 13]].forEach(([ox, oz, w, d]) => {
+      this.addBlock(ctx, x + ox, 0.5, z + oz, w, 1, d, 0x2ecc71);
     });
-    const c = document.createElement('canvas');
-    c.width = 512; c.height = 128;
-    const g = c.getContext('2d');
-    g.fillStyle = 'rgba(15,20,35,0.9)';
-    g.fillRect(0, 0, 512, 128);
-    g.strokeStyle = '#' + new THREE.Color(color).getHexString();
-    g.lineWidth = 8;
-    g.strokeRect(4, 4, 504, 120);
-    g.font = 'bold 48px Arial';
-    g.fillStyle = '#fff';
-    g.textAlign = 'center';
-    g.fillText(owner + (isPlayer ? ' (ты)' : ''), 256, 80);
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5),
-      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), side: THREE.DoubleSide }));
-    sign.position.set(x, 3, z);
-    this.group.add(sign);
-    const base = { x, z, owner, isPlayer, color };
-    if (isPlayer) this.playerBase = base;
-    return base;
+    this.sellSign(ctx, x, 2.4, z - 5.2, '🪙 ПРОДАЖА ЯИЦ', 0x2ecc71);
+    this.sellSign(ctx, x + 3, 1.6, z - 3.6, '🐣 ИНКУБАТОР', 0xf39c12);
+    this.sellSign(ctx, x - 3, 1.6, z - 3.6, '👟 АПГРЕЙД СКОРОСТИ', 0x0984e3);
+    const inc = new THREE.Mesh(new THREE.BoxGeometry(2, 1.2, 2), new THREE.MeshLambertMaterial({ color: 0xf39c12, emissive: 0x553300 }));
+    inc.position.set(x + 3, 0.6, z - 4);
+    this.group.add(inc);
+    this.game.colliders.push(Physics.box(x + 3, 0.6, z - 4, 2, 1.2, 2));
+    const shop = new THREE.Mesh(new THREE.BoxGeometry(2, 1.6, 2), new THREE.MeshLambertMaterial({ color: 0x0984e3 }));
+    shop.position.set(x - 3, 0.8, z - 4);
+    this.group.add(shop);
+    this.game.colliders.push(Physics.box(x - 3, 0.8, z - 4, 2, 1.6, 2));
+    this.baseArea = { x, z };
   },
 
-  spawnEgg(ctx, x, y, z, rarity, base) {
-    const def = CATALOG.egg.find(e => e.rarity === rarity) || CATALOG.egg[0];
-    const geo = new THREE.SphereGeometry(0.5, 12, 12);
-    geo.scale(1, 1.3, 1);
-    const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: def.color }));
-    mesh.position.set(x, y, z);
+  sellSign(ctx, x, y, z, text, color) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 96;
+    const g = c.getContext('2d');
+    g.fillStyle = 'rgba(15,20,35,0.92)';
+    g.fillRect(0, 0, 512, 96);
+    g.strokeStyle = '#' + new THREE.Color(color).getHexString();
+    g.lineWidth = 6;
+    g.strokeRect(3, 3, 506, 90);
+    g.font = 'bold 44px Arial';
+    g.fillStyle = '#fff';
+    g.textAlign = 'center';
+    g.fillText(text, 256, 66);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.95),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), side: THREE.DoubleSide }));
+    sign.position.set(x, y, z);
+    this.group.add(sign);
+  },
+
+  makePen(ctx, x, z, species) {
+    const rarityColor = (RARITY[species.rarity] && RARITY[species.rarity].color) || 0xffffff;
+    [[0, -7, 15, 1], [0, 7, 15, 1], [-7.5, 0, 1, 15], [7.5, 0, 1, 15]].forEach(([ox, oz, w, d]) => {
+      this.addBlock(ctx, x + ox, 0.55, z + oz, w, 1.1, d, 0xa87c4f);
+    });
+    this.sellSign(ctx, x, 2.6, z + 6.4, species.name + ' · ' + RARITY[species.rarity].name + ' · ' + species.value + ' 🪙', rarityColor);
+
+    /* гнездо */
+    const nest = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 0.35, 12), new THREE.MeshLambertMaterial({ color: 0xcfa15c }));
+    nest.position.set(x, 0.2, z + 4);
+    this.group.add(nest);
+
+    /* животные */
+    const animals = [];
+    const count = species.rarity === 'legendary' ? 2 : 3;
+    for (let i = 0; i < count; i++) {
+      const bot = new Bot(ctx.scene, this.game.colliders, {
+        x: x + (Math.random() - 0.5) * 8, y: 1, z: z + (Math.random() - 0.5) * 8,
+        name: species.name, usedNames: new Set([species.name]),
+        behavior: 'none', speed: species.speed,
+        config: { ...Avatar3D.randomConfig(), skin: 'skin_default', shirt: 'shirt_white' },
+      });
+      bot.group.traverse(o => {
+        if (o.isMesh && o.material && o.material.color) o.material = o.material.clone();
+      });
+      bot.group.scale.setScalar(species.rarity === 'legendary' ? 1.5 : species.rarity === 'epic' ? 1.25 : 1);
+      bot.nameSprite && (bot.nameSprite.visible = false);
+      animals.push(bot);
+      ctx.bots.push(bot);
+    }
+
+    this.pens.push({ x, z, species, nest, animals, egg: null, layTimer: 2 + Math.random() * 4, angry: 0 });
+  },
+
+  spawnPenEgg(ctx, pen) {
+    const def = CATALOG.egg.find(e => e.rarity === pen.species.rarity) || CATALOG.egg[0];
+    const geo = new THREE.SphereGeometry(0.45, 12, 12);
+    geo.scale(1, 1.35, 1);
+    const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: def.color, emissive: new THREE.Color(def.color).multiplyScalar(0.25) }));
+    mesh.position.set(pen.x, 0.85, pen.z + 4);
     mesh.castShadow = true;
     this.group.add(mesh);
-    this.eggs.push({ mesh, def, rarity, base, alive: true, bobPhase: Math.random() * Math.PI * 2 });
+    pen.egg = { mesh, def, species: pen.species, alive: true, bobPhase: Math.random() * 6 };
   },
 
   updateHUD() {
-    const counts = {};
-    this.eggs.forEach(e => { if (e.alive && e.base.isPlayer) counts[e.rarity] = (counts[e.rarity] || 0) + 1; });
-    UI.setTimer(`🥚 Твои яйца: обычных ${counts.common || 0} · необычных ${counts.uncommon || 0} · редких ${counts.rare || 0}`);
+    const total = this.pens.filter(p => p.egg).length;
+    UI.setTimer(`👟 Скорость: +${this.bootsLvl * 12}% · 🥚 Яиц на карте: ${total}/5 · 🪙 ${Save.data.coins}`);
   },
 
   update(ctx, dt, t) {
     const player = ctx.player;
 
-    this.eggs.forEach(e => {
-      if (!e.alive) return;
-      e.mesh.rotation.y += dt;
-      e.mesh.position.y = 1.2 + Math.sin(t * 2 + e.bobPhase) * 0.1;
-    });
+    /* появление яиц в гнёздах */
+    for (const pen of this.pens) {
+      if (!pen.egg) {
+        pen.layTimer -= dt;
+        if (pen.layTimer <= 0) this.spawnPenEgg(ctx, pen);
+      }
+      if (pen.egg) {
+        pen.egg.mesh.rotation.y += dt;
+        pen.egg.mesh.position.y = 0.85 + Math.sin(t * 2 + pen.egg.bobPhase) * 0.08;
+      }
+      if (pen.angry > 0) pen.angry -= dt;
 
-    for (const base of this.bases) {
-      const bot = base.bot;
-      if (!bot || bot.dead) continue;
-      const dToPlayer = Math.hypot(player.pos.x - base.x, player.pos.z - base.z);
-      if (dToPlayer < 9 && this.carriedEgg) {
-        moveTowards(bot, player.pos.x, player.pos.z, 4.5, dt);
-        if (dToPlayer < 1.5) {
-          const egg = this.carriedEgg;
-          this.carriedEgg = null;
-          egg.alive = true;
-          egg.mesh.visible = true;
-          egg.mesh.position.set(base.x + (Math.random() - 0.5) * 4, 1.2, base.z + (Math.random() - 0.5) * 4);
-          UI.setCenter(' тебя поймали! Яйцо вернули');
-          setTimeout(() => UI.setCenter(''), 1500);
-          Audio2.lose();
+      /* животные: злость → погоня, иначе пасутся в вольере */
+      for (const a of pen.animals) {
+        if (a.dead) continue;
+        if (pen.angry > 0) {
+          const d = Math.hypot(player.pos.x - a.pos.x, player.pos.z - a.pos.z);
+          moveTowards(a, player.pos.x, player.pos.z, pen.species.speed + 1.2, dt);
+          if (d < 1.4 && Math.abs(player.pos.y - a.pos.y) < 2 && this.carriedEgg) {
+            const egg = this.carriedEgg;
+            egg.alive = true;
+            egg.mesh.visible = true;
+            egg.mesh.position.set(pen.x, 0.85, pen.z + 4);
+            this.carriedEgg = null;
+            ctx.damagePlayer(10);
+            Audio2.lose();
+            UI.setCenter('💢 ' + pen.species.name + ' отбил(а) яйцо!');
+            setTimeout(() => UI.setCenter(''), 1500);
+          }
+        } else {
+          a.wanderTimer = (a.wanderTimer || 0) - dt;
+          if (a.wanderTimer <= 0) {
+            a.wanderTimer = 2.5 + Math.random() * 2.5;
+            a.wanderTarget = { x: pen.x + (Math.random() - 0.5) * 11, z: pen.z + (Math.random() - 0.5) * 10 };
+          }
+          moveTowards(a, a.wanderTarget.x, a.wanderTarget.z, pen.species.speed * 0.45, dt);
         }
-      } else {
-        bot.wanderTimer = (bot.wanderTimer || 0) - dt;
-        if (bot.wanderTimer <= 0) {
-          bot.wanderTimer = 2 + Math.random() * 2;
-          bot.wanderTarget = { x: base.x + (Math.random() - 0.5) * 10, z: base.z + (Math.random() - 0.5) * 10 };
-        }
-        moveTowards(bot, bot.wanderTarget.x, bot.wanderTarget.z, 2, dt);
       }
     }
 
-    this.botStealTimer -= dt;
-    if (this.botStealTimer <= 0) {
-      this.botStealTimer = 18 + Math.random() * 15;
-      const playerEggs = this.eggs.filter(e => e.alive && e.base.isPlayer);
-      if (playerEggs.length && Math.random() < 0.65) {
-        const stolen = playerEggs[Math.floor(Math.random() * playerEggs.length)];
-        stolen.alive = false;
-        stolen.mesh.visible = false;
-        Audio2.hurt();
-        UI.setCenter('👀 Вор украл твоё яйцо! Защити базу!');
-        setTimeout(() => UI.setCenter(''), 2500);
-      }
-    }
-
+    /* переносимое яйцо */
     if (this.carriedEgg) {
-      this.carriedEgg.mesh.position.set(player.pos.x, player.pos.y + 2.2, player.pos.z);
+      this.carriedEgg.mesh.position.set(player.pos.x, player.pos.y + 2.1, player.pos.z);
       this.carriedEgg.mesh.rotation.y += dt * 3;
-      const pb = this.playerBase;
-      if (Math.abs(player.pos.x - pb.x) < 7 && Math.abs(player.pos.z - pb.z) < 7) {
-        const egg = this.carriedEgg;
-        this.carriedEgg = null;
-        egg.base = pb;
-        egg.alive = true;
-        egg.mesh.visible = true;
-        egg.mesh.position.set(pb.x + (Math.random() - 0.5) * 6, 1.2, pb.z + (Math.random() - 0.5) * 6);
-        Audio2.coin();
-        Save.addCoins(80);
-        Achievements.unlock('egg_thief');
-        UI.toast('🥚 Яйцо доставлено на базу! +80 🪙', 'gold');
-      }
     }
 
+    /* подсказки действий */
     let hint = '';
-    this.nearEgg = null;
-    this.nearShop = player.pos.distanceTo(this.shopPos) < 4;
-    if (this.nearShop && !this.carriedEgg) hint = 'E — купить яйцо 🥚';
-    else if (this.carriedEgg) hint = 'Беги на свою базу с яйцом!';
-    else {
-      for (const e of this.eggs) {
-        if (!e.alive) continue;
-        if (player.pos.distanceTo(e.mesh.position) < 2.5) {
-          this.nearEgg = e;
-          hint = e.base.isPlayer ? 'E — вылупить яйцо 🐣' : 'E — украсть яйцо! 🥚';
+    this.nearAction = null;
+    if (this.carriedEgg) {
+      const inBase = Math.abs(player.pos.x - this.baseArea.x) < 6 && Math.abs(player.pos.z - this.baseArea.z) < 6;
+      const nearInc = player.pos.distanceTo(this.incubatorPos) < 3;
+      if (nearInc) this.nearAction = 'incubate';
+      else if (inBase) this.nearAction = 'sell';
+      hint = this.nearAction === 'incubate' ? 'E — вылупить питомца 🐣'
+        : this.nearAction === 'sell' ? 'E — продать яйцо за ' + this.carriedEgg.species.value + ' 🪙'
+        : 'Неси яйцо на свою базу (зелёный загон)!';
+    } else {
+      for (const pen of this.pens) {
+        if (!pen.egg) continue;
+        if (Math.hypot(player.pos.x - pen.egg.mesh.position.x, player.pos.z - pen.egg.mesh.position.z) < 2.2 &&
+            Math.abs(player.pos.y - 0.8) < 3) {
+          this.nearAction = { steal: pen };
+          hint = 'E — украсть яйцо (' + pen.species.name + ', ' + RARITY[pen.species.rarity].name + ', ' + pen.species.value + ' 🪙)! Животные разозлятся!';
           break;
         }
+      }
+      if (!hint && player.pos.distanceTo(this.shopPos) < 3) {
+        this.nearAction = 'shop';
+        hint = 'E — магазин апгрейдов 👟';
       }
     }
     UI.setInteract(hint);
@@ -411,41 +493,59 @@ const EggGame = {
 
   interact(ctx) {
     const player = ctx.player;
-    if (this.nearShop && !this.carriedEgg) {
-      ctx.showShopModal('🥚 Магазин яиц', CATALOG.egg.map(e => ({ ...e, category: 'egg' })), (item) => {
-        if (Save.spendCoins(item.price)) {
-          this.spawnEgg(ctx, this.playerBase.x + (Math.random() - 0.5) * 4, 1.2, this.playerBase.z + (Math.random() - 0.5) * 4, item.rarity, this.playerBase);
-          Audio2.buy();
-          UI.toast(`🥚 Куплено: ${item.name}!`, 'green');
-        } else {
-          Audio2.hurt();
-          UI.toast('🪙 Не хватает монет!');
-        }
-      });
+    if (this.nearAction === 'shop') {
+      const lvl = this.bootsLvl;
+      const price = 150 * (lvl + 1);
+      ctx.showDialog('👟 Апгрейд скорости', `Текущая скорость: +${lvl * 12}%\nСледующий уровень: +${(lvl + 1) * 12}%\n\nЦена: ${price} 🪙`, [
+        { label: `Купить за ${price} 🪙`, primary: true, cb: () => {
+          if (Save.spendCoins(price)) {
+            this.bootsLvl++;
+            Game.speedMul = 1 + this.bootsLvl * 0.12;
+            Audio2.buy();
+            UI.toast('👟 Скорость +12%! Всего: +' + this.bootsLvl * 12 + '%', 'green');
+          } else {
+            Audio2.hurt();
+            UI.toast('🪙 Не хватает монет!');
+          }
+        } },
+        { label: 'Закрыть' },
+      ]);
       return;
     }
-    if (this.carriedEgg) return;
-    if (this.nearEgg && this.nearEgg.alive) {
-      const e = this.nearEgg;
-      if (player.pos.distanceTo(e.mesh.position) < 2.5) {
-        if (e.base.isPlayer) {
-          e.alive = false;
-          e.mesh.visible = false;
-          const pet = Pets.hatchEgg(e.def.id);
-          Audio2.hatch();
-          ctx.showResultDialog(`🐣 Вылупился ${pet.name}!`, `Редкость: ${RARITY[pet.rarity].name}. Питомец добавлен в профиль!`);
-        } else {
-          e.alive = false;
-          e.mesh.visible = false;
-          this.carriedEgg = e;
-          Audio2.coin();
-          UI.toast('🥚 Яйцо у тебя! Беги на свою базу!');
-        }
-      }
+    if (this.nearAction === 'sell' && this.carriedEgg) {
+      const egg = this.carriedEgg;
+      this.carriedEgg = null;
+      this.group.remove(egg.mesh);
+      Save.addCoins(egg.species.value);
+      Audio2.coin();
+      Achievements.unlock('egg_thief');
+      UI.toast(`🪙 ${egg.species.name}: +${egg.species.value} монет!`, 'gold');
+      return;
+    }
+    if (this.nearAction === 'incubate' && this.carriedEgg) {
+      const egg = this.carriedEgg;
+      this.carriedEgg = null;
+      this.group.remove(egg.mesh);
+      const pet = Pets.hatchEgg(egg.def.id);
+      Audio2.hatch();
+      ctx.showResultDialog(`🐣 Вылупился ${pet.name}!`, `Редкость: ${RARITY[pet.rarity].name}. Питомец добавлен в профиль!`);
+      return;
+    }
+    if (this.nearAction && this.nearAction.steal) {
+      const pen = this.nearAction.steal;
+      const egg = pen.egg;
+      pen.egg = null;
+      pen.layTimer = pen.species.layTime;
+      egg.alive = false;
+      this.carriedEgg = egg;
+      pen.angry = 7;
+      Audio2.coin();
+      UI.toast('🥚 Яйцо у тебя! Животные в ярости — беги!');
     }
   },
 
   dispose(ctx) {
+    Game.speedMul = 1;
     disposeGroup(ctx, this.group);
     this.group = null;
   },
@@ -599,14 +699,33 @@ const ZombieGame = {
       if (z.dead) continue;
       const toCore = Math.hypot(z.pos.x - this.corePos.x, z.pos.z - this.corePos.z);
       const toPlayer = Math.hypot(z.pos.x - player.pos.x, z.pos.z - player.pos.z);
-      if (toPlayer < 6) {
-        moveTowards(z, player.pos.x, player.pos.z, z.stats.speed, dt);
-        if (toPlayer < 1.6 && (!z.attackCd || z.attackCd <= 0)) {
-          z.attackCd = 1;
+
+      /* обход застреваний: если зомби топчется на месте — смещаем цель вбок */
+      z.stuckT = (z.stuckT || 0) + dt;
+      if (z.stuckT >= 0.6) {
+        const moved = Math.hypot(z.pos.x - (z.lastX ?? z.pos.x), z.pos.z - (z.lastZ ?? z.pos.z));
+        if (moved < 0.45 && !z.strafeT) {
+          z.strafeT = 1;
+          z.strafeDir = Math.random() < 0.5 ? 1 : -1;
+        }
+        z.lastX = z.pos.x; z.lastZ = z.pos.z; z.stuckT = 0;
+      }
+      let strafeX = 0, strafeZ = 0;
+      if (z.strafeT > 0) {
+        z.strafeT -= dt;
+        const ang = Math.atan2(player.pos.z - z.pos.z, player.pos.x - z.pos.x) + Math.PI / 2;
+        strafeX = Math.cos(ang) * z.strafeDir * 7;
+        strafeZ = Math.sin(ang) * z.strafeDir * 7;
+      }
+
+      if (toPlayer < 12) {
+        moveTowards(z, player.pos.x + strafeX, player.pos.z + strafeZ, z.stats.speed, dt);
+        if (toPlayer < 1.7 && Math.abs(player.pos.y - z.pos.y) < 2.2 && (!z.attackCd || z.attackCd <= 0)) {
+          z.attackCd = 1.1;
           ctx.damagePlayer(z.stats.dmg);
         }
       } else {
-        moveTowards(z, this.corePos.x, this.corePos.z, z.stats.speed, dt);
+        moveTowards(z, this.corePos.x + strafeX, this.corePos.z + strafeZ, z.stats.speed, dt);
         if (toCore < 2.4 && (!z.attackCd || z.attackCd <= 0)) {
           z.attackCd = 1;
           this.coreHP -= z.stats.dmg;
@@ -786,20 +905,20 @@ const ElevatorGame = {
 
     this.addBlock(ctx, 0, -1, 0, 14, 2, 14, 0x2d3436);
 
-    this.elevator = new THREE.Mesh(new THREE.BoxGeometry(4, 0.4, 4),
+    this.elevator = new THREE.Mesh(new THREE.BoxGeometry(6, 0.4, 6),
       new THREE.MeshLambertMaterial({ color: 0xf1c40f, emissive: 0x554400 }));
     this.elevator.position.set(0, 0.2, 0);
     this.group.add(this.elevator);
-    this.elevatorCol = Physics.box(0, 0.2, 0, 4, 0.4, 4);
+    this.elevatorCol = Physics.box(0, 0.2, 0, 6, 0.4, 6);
     this.game.colliders.push(this.elevatorCol);
 
     const frameMat = new THREE.MeshLambertMaterial({ color: 0x8395a7 });
-    [-2.2, 2.2].forEach(ox => {
+    [-3.2, 3.2].forEach(ox => {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4, 0.25), frameMat);
       post.position.set(ox, 2.2, 0);
       this.group.add(post);
     });
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.3, 4.6), frameMat);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.3, 6.6), frameMat);
     roof.position.set(0, 4.3, 0);
     this.group.add(roof);
 
@@ -816,7 +935,7 @@ const ElevatorGame = {
     return m;
   },
 
-  startFloor() {
+  startFloor(ctx) {
     this.floorNum++;
     this.state = 'floor';
     this.floorTime = 12 + Math.floor(Math.random() * 6);
@@ -824,10 +943,11 @@ const ElevatorGame = {
     this.disaster = disasters[Math.floor(Math.random() * disasters.length)];
     this.disasterTimer = 0;
 
-    const floorY = this.elevator.position.y + 18;
+    /* этаж вровень с кабиной лифта, чтобы можно было сойти без прыжка */
+    const floorY = this.elevator.position.y;
     this.floorY = floorY;
-    this.floorMesh = this.addBlock(this.game.active, 0, floorY, 0, 30, 0.8, 30, 0x636e72);
-    this.floorCol = Physics.box(0, floorY, 0, 30, 0.8, 30);
+    this.floorMesh = this.addBlock(ctx, 0, floorY, 0, 30, 0.4, 30, 0x636e72);
+    this.floorCol = Physics.box(0, floorY, 0, 30, 0.4, 30);
     this.game.colliders.push(this.floorCol);
 
     const names = {
@@ -856,6 +976,7 @@ const ElevatorGame = {
         return;
       }
     }
+    ctx.spawnPlayer(0, this.elevator.position.y + 1.2, 0);
     this.cleanupFloor();
     this.elevatorTargetY = 0.2;
     this.arrived = false;
@@ -893,7 +1014,7 @@ const ElevatorGame = {
       this.elevator.position.y = this.elevatorTargetY;
       if (this.state === 'waiting' && this.elevatorTargetY > 1 && !this.arrived) {
         this.arrived = true;
-        this.startFloor();
+        this.startFloor(ctx);
       }
     }
 
@@ -909,6 +1030,13 @@ const ElevatorGame = {
         ctx.showResult('elevator', `💀 Катастрофа победила.\n🛗 Успешных этажей: ${this.survived}`, false);
       }
       return;
+    }
+
+    if (player.dead) {
+      player.dead = false;
+      UI.toast('💀 Ты упал! Возврат на лифт (−25 🪙)');
+      Save.addCoins(-25);
+      ctx.spawnPlayer(0, this.elevator.position.y + 1.2, 0);
     }
 
     this.floorTime -= dt;
@@ -1171,6 +1299,10 @@ const AdoptGame = {
       }
     }
     UI.setInteract(hint);
+    const ep = Save.data.pets.find(pp => pp.species === Save.data.equipped.pet);
+    UI.setTimer(ep
+      ? `🐾 ${ep.name}: 🍖 сытость ${Math.round(ep.hunger)}% · 😊 радость ${Math.round(ep.joy)}%${ep.hunger < 30 ? ' — ПОКОРМИ!' : ''}${ep.joy < 30 ? ' — ПОИГРАЙ!' : ''}`
+      : '🐾 Питомца нет — купи яйцо в зоомагазине и вылупи (E у базы)!');
     Hub.updatePet(ctx.scene, ctx.colliders, player.pos, t, dt);
   },
 
@@ -1327,7 +1459,8 @@ const MurderGame = {
 
   update(ctx, dt, t) {
     this.murderTimer -= dt;
-    UI.setTimer(`⏱ ${Math.max(0, Math.ceil(this.murderTimer))}с`);
+    const roleIcon = { murderer: '🔪 Ты УБИЙЦА', sheriff: '🔫 Ты ШЕРИФ', innocent: '🙂 Ты невиновный' }[this.myRole] || '';
+    UI.setTimer(`${roleIcon} · ⏱ ${Math.max(0, Math.ceil(this.murderTimer))}с`);
     UI.setHealth(ctx.playerHP, ctx.playerMaxHP);
 
     if (this.murderer && !this.murderer.dead) {

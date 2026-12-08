@@ -177,6 +177,7 @@ const Game = {
     };
     this.playerMaxHP = 100;
     this.playerHP = 100;
+    this.speedMul = 1;
 
     const gameDef = GAMES_LIST.find(g => g.id === gameId);
     const ctx = {
@@ -514,7 +515,7 @@ const Game = {
     /* Движение игрока */
     const moveVec = this.controls.getMoveVec();
     const running = this.controls.isRunning();
-    const speed = running ? Physics.RUN : Physics.WALK;
+    const speed = (running ? Physics.RUN : Physics.WALK) * (this.speedMul || 1);
     const targetVX = moveVec ? moveVec.x * speed : 0;
     const targetVZ = moveVec ? moveVec.z * speed : 0;
     const smooth = player.grounded ? 12 : 4;
