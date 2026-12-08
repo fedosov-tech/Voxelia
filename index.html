@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOXELIA — игровая платформа</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%237C5CFF'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>V</text></svg>">
+</head>
+<body>
+
+<!-- ============ ЭКРАН ВХОДА ============ -->
+<div id="screen-auth" class="screen active">
+  <div class="auth-bg"></div>
+  <div class="auth-card">
+    <div class="auth-logo"><span class="logo-v">V</span>OXELIA</div>
+    <div class="auth-sub">Игровая платформа нового поколения</div>
+    <div class="auth-buttons">
+      <button id="btn-guest" class="btn btn-secondary btn-big">🎮 Играть гостем</button>
+      <div class="auth-divider">или</div>
+      <input id="input-nickname" class="input" type="text" maxlength="16" placeholder="Придумай никнейм..." autocomplete="off">
+      <div id="auth-error" class="auth-error"></div>
+      <button id="btn-register" class="btn btn-primary btn-big">✨ Создать профиль</button>
+      <div id="existing-profiles" class="existing-profiles"></div>
+    </div>
+    <div class="auth-note">Гость может играть, но прогресс не сохранится после выхода.</div>
+  </div>
+</div>
+
+<!-- ============ ГЛАВНОЕ МЕНЮ ============ -->
+<div id="screen-menu" class="screen">
+  <div class="menu-bg" id="menu-bg"></div>
+  <aside class="sidebar">
+    <div class="sidebar-logo"><span class="logo-v">V</span>OXELIA</div>
+    <nav class="sidebar-nav">
+      <button class="nav-btn active" data-panel="home">🏠 Главная</button>
+      <button class="nav-btn" data-panel="avatar">🧍 Аватар</button>
+      <button class="nav-btn" data-panel="shop">🛒 Магазин</button>
+      <button class="nav-btn" data-panel="inventory">🎒 Инвентарь</button>
+      <button class="nav-btn" data-panel="friends">👥 Друзья</button>
+      <button class="nav-btn" data-panel="profile">📋 Профиль</button>
+      <button class="nav-btn" data-panel="settings">⚙️ Настройки</button>
+    </nav>
+    <button id="btn-play" class="btn-play">▶ ИГРАТЬ</button>
+    <div class="coins-badge" id="menu-coins">🪙 0</div>
+  </aside>
+
+  <main class="menu-main">
+    <!-- Главная -->
+    <section id="panel-home" class="panel active">
+      <h1 class="welcome" id="welcome-text">Привет!</h1>
+      <h2 class="section-title">🔥 Популярные игры</h2>
+      <div class="games-row" id="games-popular"></div>
+      <h2 class="section-title">⭐ Рекомендуем</h2>
+      <div class="games-row" id="games-recommended"></div>
+      <h2 class="section-title">🕒 Недавние</h2>
+      <div class="games-row" id="games-recent"></div>
+    </section>
+
+    <!-- Аватар -->
+    <section id="panel-avatar" class="panel">
+      <div class="avatar-layout">
+        <div class="avatar-preview">
+          <canvas id="avatar-canvas"></canvas>
+          <div class="avatar-preview-hint">ЛКМ — вращение · колесо — зум</div>
+          <div class="avatar-preview-actions">
+            <button id="btn-avatar-random" class="btn btn-secondary">🎲 Случайный образ</button>
+            <button id="btn-avatar-save" class="btn btn-primary">💾 Сохранить</button>
+          </div>
+        </div>
+        <div class="avatar-editor" id="avatar-editor"></div>
+      </div>
+    </section>
+
+    <!-- Магазин -->
+    <section id="panel-shop" class="panel">
+      <h1 class="panel-title">🛒 Магазин</h1>
+      <div class="shop-coins" id="shop-coins">🪙 0</div>
+      <div class="shop-tabs" id="shop-tabs"></div>
+      <div class="item-grid" id="shop-grid"></div>
+    </section>
+
+    <!-- Инвентарь -->
+    <section id="panel-inventory" class="panel">
+      <h1 class="panel-title">🎒 Инвентарь</h1>
+      <div class="shop-tabs" id="inv-tabs"></div>
+      <div class="item-grid" id="inv-grid"></div>
+      <div class="inv-detail" id="inv-detail"></div>
+    </section>
+
+    <!-- Друзья -->
+    <section id="panel-friends" class="panel">
+      <h1 class="panel-title">👥 Друзья</h1>
+      <div class="friends-add">
+        <select id="friend-candidates" class="input"></select>
+        <button id="btn-add-friend" class="btn btn-primary">+ Добавить</button>
+      </div>
+      <div class="friends-list" id="friends-list"></div>
+    </section>
+
+    <!-- Профиль -->
+    <section id="panel-profile" class="panel">
+      <h1 class="panel-title">📋 Профиль</h1>
+      <div class="profile-card" id="profile-card"></div>
+      <h2 class="section-title">🏆 Достижения</h2>
+      <div class="achievements-grid" id="achievements-grid"></div>
+    </section>
+
+    <!-- Настройки -->
+    <section id="panel-settings" class="panel">
+      <h1 class="panel-title">⚙️ Настройки</h1>
+      <div class="settings-list" id="settings-list"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ ИГРА ============ -->
+<div id="screen-game" class="screen">
+  <canvas id="game-canvas"></canvas>
+  <div id="game-hud">
+    <div class="hud-top-left">
+      <div id="hud-game-title" class="hud-game-title"></div>
+      <div id="hud-objective" class="hud-objective"></div>
+      <div id="hud-timer" class="hud-timer"></div>
+    </div>
+    <div class="hud-top-right">
+      <div id="hud-coins" class="hud-coins">🪙 0</div>
+      <button id="btn-hud-inventory" class="hud-btn" title="Инвентарь (Tab)">🎒</button>
+      <button id="btn-hud-menu" class="hud-btn" title="Меню (Esc)">☰</button>
+    </div>
+    <div id="hud-center" class="hud-center"></div>
+    <div id="hud-interact" class="hud-interact"></div>
+    <div id="hud-health" class="hud-health"><div id="hud-health-bar"></div><span id="hud-health-text"></span></div>
+    <div id="hud-hotbar" class="hud-hotbar"></div>
+    <div id="hud-chat" class="hud-chat"></div>
+    <div id="hud-leaderboard" class="hud-leaderboard"></div>
+  </div>
+  <div id="game-inventory-panel" class="game-inventory-panel"></div>
+  <div id="game-pause" class="overlay">
+    <div class="overlay-card">
+      <h2>Пауза</h2>
+      <button id="btn-resume" class="btn btn-primary btn-big">▶ Продолжить</button>
+      <button id="btn-restart-game" class="btn btn-secondary btn-big">🔄 Начать заново</button>
+      <button id="btn-exit-game" class="btn btn-danger btn-big">🚪 Выйти в меню</button>
+    </div>
+  </div>
+  <div id="game-modal" class="overlay hidden"></div>
+  <div id="click-to-play" class="click-to-play">🖱️ Кликни, чтобы захватить мышь</div>
+  <div id="toasts" class="toasts"></div>
+</div>
+
+<script src="assets/three.min.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/save.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/avatar3d.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/bots.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/world.js"></script>
+<script src="js/games.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
